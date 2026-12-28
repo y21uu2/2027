@@ -327,6 +327,49 @@ body.opened .opening{opacity:0}
 }
 .invite-card.in-view::after{animation:sweep 2.4s ease .5s 1}
 @keyframes sweep{0%{opacity:0;transform:translateX(-70%)}25%{opacity:1}100%{opacity:0;transform:translateX(70%)}}
+/* ---------- v3: نوع «معرفة جديدة» — عالم فيروزي، فتح بحلقة، وظهور مختلف للكارت ---------- */
+body[data-theme="mariam"] .gate{background:radial-gradient(90% 60% at 50% 32%,rgba(26,110,108,.42),rgba(3,12,13,.98) 74%),#03100f}
+body[data-theme="mariam"] .gate-title{font-family:"Cairo",sans-serif;font-weight:700;letter-spacing:0}
+.env-ring{aspect-ratio:1/1!important;width:min(66vw,250px)!important;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  background:radial-gradient(circle at 50% 42%,rgba(159,234,222,.16),rgba(4,20,22,.72) 68%);
+  box-shadow:inset 0 0 0 1px rgba(95,214,196,.4),0 0 70px -14px rgba(95,214,196,.5),0 26px 44px rgba(0,0,0,.5);
+  animation:fadeUp 1s .3s both,ringBreath 5s 1.5s ease-in-out infinite}
+.env-ring:hover{transform:translateY(-4px) scale(1.02)}
+.env-ring .ring-o{position:absolute;inset:16px;border-radius:50%;border:1px solid rgba(205,238,231,.3);pointer-events:none}
+.env-ring .ring-o.r2{inset:36px;border-style:dashed;border-color:rgba(95,214,196,.32);animation:spin 30s linear infinite}
+.env-ring .ring-orbit{position:absolute;inset:0;animation:spin 11s linear infinite;pointer-events:none}
+.env-ring .ring-dot{position:absolute;top:-4px;left:50%;margin-left:-4px;width:8px;height:8px;border-radius:50%;background:#9feade;box-shadow:0 0 14px #9feade}
+.env-ring .ring-core{font-family:"Cairo",sans-serif;font-weight:800;font-size:clamp(30px,9.4vw,44px);color:#eafaf6;letter-spacing:.03em;
+  text-shadow:0 0 26px rgba(159,234,222,.6);direction:ltr;unicode-bidi:isolate;position:relative;z-index:2}
+.env-ring.open{animation:ringOpen .85s cubic-bezier(.3,.9,.25,1) forwards}
+.env-ring.open .ring-core{animation:coreZoom .8s cubic-bezier(.3,.9,.25,1) forwards}
+@keyframes ringBreath{0%,100%{box-shadow:inset 0 0 0 1px rgba(95,214,196,.4),0 0 70px -14px rgba(95,214,196,.5),0 26px 44px rgba(0,0,0,.5)}50%{box-shadow:inset 0 0 0 1px rgba(159,234,222,.7),0 0 110px -8px rgba(159,234,222,.65),0 26px 44px rgba(0,0,0,.5)}}
+@keyframes ringOpen{0%{transform:scale(1);opacity:1}55%{transform:scale(1.18);opacity:.85}100%{transform:scale(1.9);opacity:0}}
+@keyframes coreZoom{0%{transform:scale(1);opacity:1}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1.5);opacity:0;filter:blur(6px)}}
+body[data-theme="mariam"] .greet-line .name{background:linear-gradient(100deg,#9feade 0%,#f4fffc 42%,#5fd6c4 62%,#cdeee7 100%)}
+body[data-theme="mariam"] .invite-card{
+  background:linear-gradient(160deg,rgba(159,234,222,.5),rgba(24,84,88,.35) 46%,rgba(95,214,196,.42));
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.95),0 0 0 1px rgba(159,234,222,.22),0 0 60px -18px rgba(95,214,196,.35);
+  opacity:0;transform:translateY(30px) scale(.94);filter:blur(8px);
+  transition:opacity 1.1s ease,transform 1.2s cubic-bezier(.16,.9,.2,1),filter 1s ease}
+body[data-theme="mariam"] .invite-card.in-view{opacity:1;transform:none;filter:blur(0)}
+body[data-theme="mariam"] .invite-card.in-view::after{animation:sweepV 2.6s ease .45s 1}
+@keyframes sweepV{0%{opacity:0;transform:translateY(85%)}22%{opacity:.9}100%{opacity:0;transform:translateY(-85%)}}
+body[data-theme="mariam"] .card-inner{
+  background:radial-gradient(120% 80% at 50% 0%,rgba(24,78,84,.92),rgba(6,26,30,.97) 72%),#061a1e;
+  box-shadow:inset 0 0 0 1px rgba(159,234,222,.22),inset 0 0 60px rgba(95,214,196,.12);color:#e9f8f5}
+body[data-theme="mariam"] .card-inner::before{inset:8px;border:1px solid rgba(159,234,222,.28);border-radius:8px}
+body[data-theme="mariam"] .card-inner::after{content:none}
+body[data-theme="mariam"] .card-kicker{color:#8fd9cb;letter-spacing:.12em}
+body[data-theme="mariam"] .card-inner h3{color:#eafaf6}
+body[data-theme="mariam"] .card-inner h3 em{color:#9feade;font-size:1.22em}
+body[data-theme="mariam"] .rule{color:#5fd6c4;margin:14px 0 16px}
+body[data-theme="mariam"] .rule span{background:linear-gradient(90deg,transparent,#5fd6c4)}
+body[data-theme="mariam"] .rule span:last-child{background:linear-gradient(270deg,transparent,#5fd6c4)}
+body[data-theme="mariam"] .card-date{color:#bfe9e1;background:rgba(95,214,196,.1);border-color:rgba(95,214,196,.26)}
+body[data-theme="mariam"] .card-body{color:#e2f5f1}
+body[data-theme="mariam"] .card-wish{color:#cdeee7}
+body[data-theme="mariam"] .card-sign{color:#8fd9cb}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 }
@@ -614,10 +657,12 @@ body.opened .opening{opacity:0}
     'صاحبة قديمة':'friend_f_old',
     'خال':'uncle','خالي':'uncle','uncle':'uncle',
     'جار':'neighbor','جاري':'neighbor','neighbor':'neighbor','neighbour':'neighbor',
-    'زميل':'colleague','زميلي':'colleague','colleague':'colleague'
+    'زميل':'colleague','زميلي':'colleague','colleague':'colleague',
+    'معرفة جديدة':'mariam','معرفة':'mariam','مريم':'mariam','mariam':'mariam','new_f':'mariam'
   };
   var relKey = THEME[relRaw] ? relRaw : (ALIASES[relRaw] || '');
   var theme = relKey ? THEME[relKey] : null;
+  if (relKey) document.body.setAttribute('data-theme', relKey);
   var gender = (gRaw === 'f' || gRaw === 'm') ? gRaw : (theme ? theme.gender : 'm');
 
   function hashOf(str){
@@ -675,6 +720,11 @@ body.opened .opening{opacity:0}
         '<g fill="' + gl + '"><circle cx="60" cy="200" r="4"/><circle cx="180" cy="230" r="5"/><circle cx="320" cy="240" r="4"/>' +
         '<circle cx="150" cy="360" r="3"/><circle cx="240" cy="300" r="4"/><circle cx="120" cy="280" r="3"/></g>');
     }
+    if (kind === 'ring'){
+      return wrap(520,
+        '<g fill="none" stroke="' + g + '" opacity=".3"><circle cx="195" cy="230" r="118"/><circle cx="195" cy="230" r="172" stroke-dasharray="5 11"/><circle cx="195" cy="230" r="226" opacity=".55"/></g>' +
+        '<circle cx="195" cy="230" r="86" fill="' + gl + '" opacity=".12"/>');
+    }
     if (kind === 'bloom'){
       return wrap(430,
         '<g transform="translate(195 250)" stroke="' + g + '" fill="none" stroke-width="1.6" opacity=".6">' +
@@ -695,6 +745,18 @@ body.opened .opening{opacity:0}
     applyPalette(theme);
     var op = document.getElementById('opening');
     if (op) op.innerHTML = openingSvg(theme.opening, theme.palette);
+    if (theme.gate === 'ring'){
+      var envEl = document.getElementById('env');
+      if (envEl){
+        envEl.className = 'env env-ring';
+        envEl.setAttribute('aria-label', 'افتح البطاقة');
+        envEl.innerHTML = '<span class="ring-o"></span><span class="ring-o r2"></span>' +
+          '<span class="ring-orbit"><span class="ring-dot"></span></span>' +
+          '<span class="ring-core">٢٠٢٧</span>';
+      }
+      var ruleEl = document.querySelector('.rule');
+      if (ruleEl) ruleEl.innerHTML = '<span></span><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 2l4 10-4 10-4-10z" fill="currentColor"/></svg><span></span>';
+    }
     var sub = document.getElementById('greetSub');
     if (sub && theme.tagline) sub.textContent = theme.tagline;
     var wishEl = document.getElementById('cardWish');
@@ -907,7 +969,7 @@ body.opened .opening{opacity:0}
       es.forEach(function(en){ if (en.isIntersecting){ ic.classList.add('in-view'); io3.unobserve(ic); } });
     }, {threshold: .35});
     io3.observe(ic);
-  }
+  } else if (ic){ ic.classList.add('in-view'); }
 
   /* ---------------- music: real track, one per theme ---------------- */
   var Player = (function(){
