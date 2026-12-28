@@ -398,6 +398,29 @@ body[data-theme="mariam"] .card-date{color:#bfe9e1;background:rgba(95,214,196,.1
 body[data-theme="mariam"] .card-body{color:#e2f5f1}
 body[data-theme="mariam"] .card-wish{color:#cdeee7}
 body[data-theme="mariam"] .card-sign{color:#8fd9cb}
+/* ===== mariam: extras حصرية ===== */
+body[data-theme="mariam"] .greet-line .name{animation:wordIn .8s cubic-bezier(.2,.85,.25,1) forwards,nameGlow 4.5s 1.8s ease-in-out infinite}
+@keyframes nameGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(159,234,222,0))}50%{filter:drop-shadow(0 0 16px rgba(159,234,222,.9))}}
+body[data-theme="mariam"] .card-inner{overflow:visible;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.8,.2,1)}
+body[data-theme="mariam"] .card-front,body[data-theme="mariam"] .card-back{backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px}
+body[data-theme="mariam"] .card-back{position:absolute;inset:0;transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;padding:26px 20px;text-align:center;
+  background:radial-gradient(120% 80% at 50% 0%,rgba(26,86,92,.96),rgba(6,26,30,.99) 72%),#061a1e;box-shadow:inset 0 0 0 1px rgba(159,234,222,.22)}
+body[data-theme="mariam"] .card-back .card-body{font-size:13px;line-height:1.95;margin-top:12px}
+body[data-theme="mariam"] .card-inner.flipped{transform:rotateY(180deg)}
+body[data-theme="mariam"] .seal-tap{cursor:pointer;display:inline-block;padding:0 6px;border-radius:10px;transition:transform .3s ease,text-shadow .3s ease;text-shadow:0 0 14px rgba(159,234,222,.35)}
+body[data-theme="mariam"] .seal-tap:active{transform:scale(.94)}
+.flip-hint{margin:8px 0 0;font-size:11px;color:#8fd9cb;opacity:.9}
+.frame-draw{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none;z-index:3}
+.frame-draw rect{stroke-dasharray:100;stroke-dashoffset:100}
+body[data-theme="mariam"] .invite-card.in-view .frame-draw rect{animation:drawFrame 2.4s .25s cubic-bezier(.4,.1,.2,1) forwards}
+@keyframes drawFrame{to{stroke-dashoffset:0}}
+@keyframes clineIn{0%{opacity:0;transform:translateY(12px);filter:blur(5px)}62%{opacity:1;filter:blur(0);color:#ffffff}100%{opacity:1;transform:none;filter:blur(0)}}
+body[data-theme="mariam"] .copy-link{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:999px;border:1px solid rgba(159,234,222,.45);background:rgba(159,234,222,.08);color:#cdeee7;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+body[data-theme="mariam"] .copy-link:active{transform:scale(.96)}
+body[data-theme="mariam"] .music.on::before{content:"";position:absolute;inset:-6px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(159,234,222,.95),transparent 22%,rgba(95,214,196,.9) 46%,transparent 70%,rgba(159,234,222,.95));
+  animation:spin 3.4s linear infinite;opacity:.85;-webkit-mask:radial-gradient(circle,transparent 57%,#000 60%);mask:radial-gradient(circle,transparent 57%,#000 60%)}
+body[data-theme="mariam"] .scene-item .art{will-change:transform}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 }
@@ -590,7 +613,7 @@ body[data-theme="mariam"] .card-sign{color:#8fd9cb}
 
 
 
-<script src="themes.js?v=8"></script>
+<script src="themes.js?v=9"></script>
 <script>
 (function(){
   "use strict";
@@ -1029,6 +1052,142 @@ body[data-theme="mariam"] .card-sign{color:#8fd9cb}
     }, {threshold: .35});
     io3.observe(ic);
   } else if (ic){ ic.classList.add('in-view'); }
+  /* ================= mariam: extras حصرية ================= */
+  if (theme && theme.gate === 'ring'){
+    (function(){
+      var card = document.getElementById('inviteCard');
+      var inner = card ? card.querySelector('.card-inner') : null;
+      var reduceM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+      /* إطار بيرسم نفسه */
+      if (inner){
+        var NS = 'http://www.w3.org/2000/svg';
+        var fd = document.createElementNS(NS, 'svg');
+        fd.setAttribute('class', 'frame-draw'); fd.setAttribute('viewBox', '0 0 100 100');
+        fd.setAttribute('preserveAspectRatio', 'none'); fd.setAttribute('aria-hidden', 'true');
+        var rc = document.createElementNS(NS, 'rect');
+        rc.setAttribute('x','1'); rc.setAttribute('y','1'); rc.setAttribute('width','98'); rc.setAttribute('height','98');
+        rc.setAttribute('rx','3'); rc.setAttribute('fill','none'); rc.setAttribute('stroke','#5fd6c4');
+        rc.setAttribute('stroke-width','0.55'); rc.setAttribute('pathLength','100'); rc.setAttribute('opacity','.55');
+        fd.appendChild(rc); inner.appendChild(fd);
+      }
+
+      /* وش تاني: تدوس على ٢٠٢٧ */
+      var backLines = [
+        'يا رب السنة دي تفتحلك أبواب ما كنتيش متوقعاها.',
+        'وتفضلي دايماً مبسوطة، والضحكة متسيبهاش وشك أبداً.',
+        'وكل حاجة نفسك فيها.. تلاقيها جاية في طريقك من غير تعب.',
+        'وربنا يديكي على قد نيتك، ويزيدك من فضله.'
+      ];
+      if (inner && !inner.querySelector('.card-back')){
+        var front = document.createElement('div');
+        front.className = 'card-front';
+        while (inner.firstChild) front.appendChild(inner.firstChild);
+        inner.appendChild(front);
+        var back = document.createElement('div');
+        back.className = 'card-back';
+        var bh = '<p class="card-kicker">وش تاني</p><h3>أمنيات صغيرة <em>٢٠٢٧</em></h3>' +
+          '<div class="rule"><span></span><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 2l4 10-4 10-4-10z" fill="currentColor"/></svg><span></span></div>' +
+          '<p class="card-body card-body-back">';
+        for (var bi = 0; bi < backLines.length; bi++){
+          bh += '<span class="cline">' + backLines[bi].replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span>';
+        }
+        bh += '</p><p class="card-wish">كل سنة وأنتِ بخير</p><p class="card-sign">— يحيى —</p>';
+        back.innerHTML = bh;
+        inner.appendChild(back);
+        var sealEl = inner.querySelector('.card-front h3 em');
+        if (sealEl){
+          sealEl.classList.add('seal-tap');
+          sealEl.setAttribute('role','button'); sealEl.setAttribute('tabindex','0');
+          sealEl.setAttribute('aria-label','اقلب الكارت وشوف أمنيات تانية');
+          var flip = function(){ inner.classList.toggle('flipped'); if (!reduceM) burst(W*.5, H*.42, 1.1); };
+          sealEl.addEventListener('click', flip);
+          sealEl.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(); } });
+        }
+        var hint = document.createElement('p');
+        hint.className = 'flip-hint'; hint.textContent = 'دوس على ٢٠٢٧';
+        var dateEl = inner.querySelector('.card-front .card-date');
+        if (dateEl && dateEl.parentNode) dateEl.parentNode.insertBefore(hint, dateEl.nextSibling);
+      }
+
+      /* صوت خفيف مع كل سطر */
+      var ctxA = null;
+      function chime(freq, vol){
+        if (reduceM) return;
+        try{
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!ctxA) ctxA = new AC();
+          if (ctxA.state === 'suspended') ctxA.resume();
+          var o = ctxA.createOscillator(), g = ctxA.createGain();
+          o.type = 'sine'; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.0001, ctxA.currentTime);
+          g.gain.exponentialRampToValueAtTime(vol || .055, ctxA.currentTime + .02);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + .9);
+          o.connect(g); g.connect(ctxA.destination); o.start(); o.stop(ctxA.currentTime + .95);
+        }catch(e){}
+      }
+
+      if (card && 'IntersectionObserver' in window){
+        var mio = new IntersectionObserver(function(es){
+          es.forEach(function(en){
+            if (!en.isIntersecting) return;
+            mio.unobserve(card);
+            var notes = [523.25, 587.33, 659.25, 783.99, 880];
+            for (var k = 0; k < notes.length; k++){
+              (function(k){ setTimeout(function(){ chime(notes[k]); }, 180 + k * 600); })(k);
+            }
+            setTimeout(function(){ if (!reduceM) burst(W*.5, H*.52, 1.25); }, 3050);
+          });
+        }, {threshold: .3});
+        mio.observe(card);
+      }
+
+      /* زرار انسخ اللينك */
+      var row = document.getElementById('playerRow');
+      if (row && !document.getElementById('copyLink')){
+        var cb = document.createElement('button');
+        cb.className = 'copy-link'; cb.id = 'copyLink'; cb.type = 'button'; cb.textContent = 'انسخ اللينك';
+        var done = function(){ cb.textContent = 'اتنسخ ✓'; setTimeout(function(){ cb.textContent = 'انسخ اللينك'; }, 2200); };
+        cb.addEventListener('click', function(){
+          var url = location.href;
+          var legacy = function(){
+            var ta = document.createElement('textarea');
+            ta.value = url; ta.setAttribute('readonly','');
+            ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch(e){}
+            document.body.removeChild(ta); done();
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(url).then(done, legacy);
+          } else { legacy(); }
+        });
+        row.appendChild(cb);
+      }
+
+      /* بارالاكس مع السكرول */
+      var skyEl = document.getElementById('sky');
+      var arts = document.querySelectorAll('.scene-item .art');
+      var ticking = false;
+      function parallax(){
+        var y = window.scrollY || window.pageYOffset || 0;
+        if (skyEl) skyEl.style.transform = 'translate3d(0,' + (y * 0.05).toFixed(1) + 'px,0)';
+        for (var i = 0; i < arts.length; i++){
+          var r = arts[i].getBoundingClientRect();
+          if (r.bottom < -120 || r.top > window.innerHeight + 120) continue;
+          var d = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight;
+          arts[i].style.transform = 'translate3d(0,' + (d * -30).toFixed(1) + 'px,0)';
+        }
+        ticking = false;
+      }
+      window.addEventListener('scroll', function(){
+        if (ticking || reduceM) return;
+        ticking = true; requestAnimationFrame(parallax);
+      }, {passive: true});
+    })();
+  }
+
 
   /* ---------------- music: real track, one per theme ---------------- */
   var Player = (function(){
