@@ -355,6 +355,32 @@ body[data-theme="mariam"] .invite-card{
 body[data-theme="mariam"] .invite-card.in-view{opacity:1;transform:none;filter:blur(0)}
 body[data-theme="mariam"] .invite-card.in-view::after{animation:sweepV 2.6s ease .45s 1}
 @keyframes sweepV{0%{opacity:0;transform:translateY(85%)}22%{opacity:.9}100%{opacity:0;transform:translateY(-85%)}}
+/* mariam: فتح بضوء بيتوسع + جزيئات + تفاصيل الحركة */
+#gate .bloom{position:fixed;left:50%;top:46%;width:70vmax;height:70vmax;margin:-35vmax 0 0 -35vmax;border-radius:50%;pointer-events:none;z-index:6;opacity:0;transform:scale(.04);
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(159,234,222,.6) 26%,rgba(95,214,196,.18) 48%,rgba(95,214,196,0) 66%)}
+body[data-theme="mariam"] .gate.open .bloom{animation:bloomOut 1.15s cubic-bezier(.32,.72,.3,1) forwards}
+@keyframes bloomOut{0%{opacity:0;transform:scale(.04)}22%{opacity:.95}100%{opacity:0;transform:scale(1.7)}}
+#gate .drift{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.85;transition:transform .4s ease-out}
+#gate .drift i{position:absolute;bottom:-10px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#9feade;box-shadow:0 0 9px #9feade;opacity:0;animation:floatUp var(--d) var(--dl) linear infinite}
+@keyframes floatUp{0%{transform:translate3d(0,0,0);opacity:0}10%{opacity:.85}70%{opacity:.6}100%{transform:translate3d(18px,-104vh,0);opacity:0}}
+.env-ring .ring-core{display:inline-block;overflow:hidden}
+.env-ring .ring-core::after{content:"";position:absolute;inset:-30% -12%;background:linear-gradient(104deg,transparent 34%,rgba(255,255,255,.85) 50%,transparent 66%);transform:translateX(-130%);animation:sealShine 3.8s 1.5s ease-in-out infinite}
+@keyframes sealShine{0%{transform:translateX(-130%)}52%,100%{transform:translateX(130%)}}
+.wish-spark{width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-bottom:2px;color:#9feade;opacity:0;filter:drop-shadow(0 0 6px rgba(159,234,222,.9))}
+body[data-theme="mariam"] .invite-card.in-view .wish-spark{animation:sparkPop .9s 1.55s cubic-bezier(.2,.9,.2,1) forwards}
+@keyframes sparkPop{0%{opacity:0;transform:scale(.2) rotate(-40deg)}55%{opacity:1;transform:scale(1.25) rotate(10deg)}100%{opacity:.9;transform:scale(1) rotate(0)}}
+body[data-theme="mariam"] .card-body .cline{display:block;opacity:0;transform:translateY(12px)}
+body[data-theme="mariam"] .card-body .cline + .cline{margin-top:9px}
+body[data-theme="mariam"] .invite-card.in-view .cline{animation:clineIn .85s cubic-bezier(.2,.85,.25,1) forwards}
+body[data-theme="mariam"] .invite-card.in-view .cline:nth-child(2){animation-delay:.6s}
+body[data-theme="mariam"] .invite-card.in-view .cline:nth-child(3){animation-delay:1.2s}
+@keyframes clineIn{to{opacity:1;transform:none}}
+body[data-theme="mariam"] .rule span{transform:scaleX(0)}
+body[data-theme="mariam"] .invite-card.in-view .rule span{animation:ruleDraw .9s .35s cubic-bezier(.2,.9,.2,1) forwards}
+@keyframes ruleDraw{to{transform:scaleX(1)}}
+body[data-theme="mariam"] .cd{perspective:420px}
+body[data-theme="mariam"] .cd b.flip{animation:flipNum .5s cubic-bezier(.3,.9,.3,1)}
+@keyframes flipNum{0%{transform:rotateX(-85deg);opacity:.3}65%{transform:rotateX(6deg);opacity:1}100%{transform:rotateX(0)}}
 body[data-theme="mariam"] .card-inner{
   background:radial-gradient(120% 80% at 50% 0%,rgba(24,78,84,.92),rgba(6,26,30,.97) 72%),#061a1e;
   box-shadow:inset 0 0 0 1px rgba(159,234,222,.22),inset 0 0 60px rgba(95,214,196,.12);color:#e9f8f5}
@@ -381,6 +407,7 @@ body[data-theme="mariam"] .card-sign{color:#8fd9cb}
 <audio id="track" preload="none" loop playsinline></audio>
 <div class="gate" id="gate">
   <div class="opening" id="opening" aria-hidden="true"></div>
+  <div class="bloom" id="bloom" aria-hidden="true"></div>
   <p class="gate-eyebrow">دعوة</p>
   <h2 class="gate-title">ليلة رأس السنة ٢٠٢٧</h2>
   <div class="env" id="env" role="button" tabindex="0" aria-label="افتح الدعوة">
@@ -561,7 +588,7 @@ body[data-theme="mariam"] .card-sign{color:#8fd9cb}
 
 
 
-<script src="themes.js"></script>
+<script src="themes.js?v=5"></script>
 <script>
 (function(){
   "use strict";
@@ -754,20 +781,48 @@ body[data-theme="mariam"] .card-sign{color:#8fd9cb}
           '<span class="ring-orbit"><span class="ring-dot"></span></span>' +
           '<span class="ring-core">٢٠٢٧</span>';
       }
+      var gateEl = document.getElementById('gate');
+      if (gateEl && !document.querySelector('.drift')){
+        var drift = document.createElement('div');
+        drift.className = 'drift';
+        var dh = '';
+        for (var i = 0; i < 14; i++){
+          dh += '<i style="--x:' + (Math.random()*100).toFixed(1) + '%;--d:' + (7 + Math.random()*9).toFixed(1) + 's;--dl:-' + (Math.random()*12).toFixed(1) + 's;--s:' + (1.6 + Math.random()*2.6).toFixed(2) + 'px"></i>';
+        }
+        drift.innerHTML = dh;
+        gateEl.insertBefore(drift, gateEl.firstChild);
+        var opEl2 = document.getElementById('opening');
+        window.addEventListener('pointermove', function(ev){
+          var dx = ev.clientX / window.innerWidth - .5, dy = ev.clientY / window.innerHeight - .5;
+          drift.style.transform = 'translate3d(' + (dx * -20).toFixed(1) + 'px,' + (dy * -16).toFixed(1) + 'px,0)';
+          if (opEl2) opEl2.style.transform = 'translate3d(' + (dx * 12).toFixed(1) + 'px,' + (dy * 9).toFixed(1) + 'px,0)';
+        }, {passive: true});
+      }
       var ruleEl = document.querySelector('.rule');
       if (ruleEl) ruleEl.innerHTML = '<span></span><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 2l4 10-4 10-4-10z" fill="currentColor"/></svg><span></span>';
     }
     var sub = document.getElementById('greetSub');
     if (sub && theme.tagline) sub.textContent = theme.tagline;
     var wishEl = document.getElementById('cardWish');
-    if (wishEl && theme.wish && theme.wish.length) wishEl.innerHTML = theme.wish.join('<br>');
+    if (wishEl && theme.wish && theme.wish.length){
+      var sparkSvg = (theme.gate === 'ring') ? '<svg class="wish-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.2L20.5 10l-6.3 1.8L12 18l-2.2-6.2L3.5 10l6.3-1.8z" fill="currentColor"/></svg><br>' : '';
+      wishEl.innerHTML = sparkSvg + theme.wish.join('<br>');
+    }
   })();
 
   (function fillCard(){
-    var txt = customMsg || themeLine;
-    if (!txt) return;
     var cb = document.getElementById('cardBody');
     if (!cb) return;
+    if (theme && theme.multi && !customMsg && theme.lines && theme.lines.length){
+      var html = '';
+      for (var i = 0; i < theme.lines.length; i++){
+        html += '<span class="cline">' + theme.lines[i].replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span>';
+      }
+      cb.innerHTML = html;
+      return;
+    }
+    var txt = customMsg || themeLine;
+    if (!txt) return;
     cb.textContent = txt;
     var len = txt.length;
     cb.style.fontSize = len > 300 ? '11.5px' : (len > 170 ? '12.5px' : '14px');
@@ -780,6 +835,7 @@ body[data-theme="mariam"] .card-sign{color:#8fd9cb}
     if (opened) return;
     opened = true;
     env.classList.add('open');
+    if (gate) gate.classList.add('open');
     Player.start();
     burst(W*.5, H*.36, 1.6);
     setTimeout(function(){
@@ -801,7 +857,7 @@ body[data-theme="mariam"] .card-sign{color:#8fd9cb}
   function startTyping(){
     if (typingStarted) return;
     typingStarted = true;
-    var base = (gender === 'f') ? 'كل سنة وأنتي طيبة' : 'كل سنة وأنت طيب';
+    var base = (theme && theme.headline) ? theme.headline : ((gender === 'f') ? 'كل سنة وأنتي طيبة' : 'كل سنة وأنت طيب');
     var words = base.split(' ');
     var step = reduce ? 0 : 130;
     typed.innerHTML = '';
@@ -838,7 +894,8 @@ body[data-theme="mariam"] .card-sign{color:#8fd9cb}
     var v = two(val);
     if (prev[key] === v) return;
     prev[key] = v; el.textContent = v;
-    el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+    el.classList.remove('tick'); el.classList.remove('flip'); void el.offsetWidth; el.classList.add('tick');
+    if (theme && theme.gate === 'ring') el.classList.add('flip');
   }
   function tickCountdown(){
     var left = target - Date.now();
