@@ -427,6 +427,9 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
 .stats-panel .st-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(159,234,222,.14)}
 .stats-panel .st-row b{color:#fff;font-variant-numeric:tabular-nums}
 .stats-panel .st-close{margin-top:12px;width:100%;padding:9px;border-radius:12px;border:1px solid rgba(159,234,222,.4);background:rgba(159,234,222,.1);color:#cdeee7;font-family:inherit;font-weight:700;cursor:pointer}
+.card-count{margin:10px 0 0;font-size:11.5px;color:#8fd9cb;opacity:.95}
+.wish-btn{margin-top:12px;align-self:center;padding:8px 16px;border-radius:999px;border:1px solid rgba(159,234,222,.45);background:rgba(159,234,222,.1);color:#cdeee7;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.wish-btn:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 }
@@ -619,7 +622,7 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
 
 
 
-<script src="themes.js?v=10"></script>
+<script src="themes.js?v=11"></script>
 <script>
 (function(){
   "use strict";
@@ -903,8 +906,24 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
     if (visitor){
       var sp2 = document.createElement('span');
       sp2.className = 'w name';
-      sp2.textContent = 'يا ' + visitor;
-      sp2.style.animationDelay = (tail + 140) + 'ms';
+      if (theme && theme.gate === 'ring'){
+        var base2 = 'يا ';
+        for (var ci = 0; ci < base2.length; ci++){
+          var cc = document.createElement('span');
+          cc.className = 'w'; cc.textContent = base2.charAt(ci);
+          cc.style.animationDelay = (tail + 140 + ci * 90) + 'ms';
+          sp2.appendChild(cc);
+        }
+        for (var cj = 0; cj < visitor.length; cj++){
+          var ch = document.createElement('span');
+          ch.className = 'w'; ch.textContent = visitor.charAt(cj);
+          ch.style.animationDelay = (tail + 140 + (base2.length + cj) * 110) + 'ms';
+          sp2.appendChild(ch);
+        }
+      } else {
+        sp2.textContent = 'يا ' + visitor;
+        sp2.style.animationDelay = (tail + 140) + 'ms';
+      }
       typed.appendChild(document.createTextNode(' '));
       typed.appendChild(sp2);
     }
@@ -1098,7 +1117,9 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
         for (var bi = 0; bi < backLines.length; bi++){
           bh += '<span class="cline">' + backLines[bi].replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span>';
         }
-        bh += '</p><p class="card-wish">كل سنة وأنتِ بخير</p><p class="card-sign">— يحيى —</p>';
+        bh += '</p><p class="card-wish">كل سنة وأنتِ بخير</p><p class="card-sign">— يحيى —</p>' +
+          '<p class="card-count" id="cardCount"></p>' +
+          '<button class="wish-btn" id="wishBtn" type="button">أمنية تانية</button>';
         back.innerHTML = bh;
         inner.appendChild(back);
         var sealEl = inner.querySelector('.card-front h3 em');
@@ -1109,6 +1130,46 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
           var flip = function(){ inner.classList.toggle('flipped'); if (!reduceM) burst(W*.5, H*.42, 1.1); };
           sealEl.addEventListener('click', flip);
           sealEl.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(); } });
+        }
+        var pool = [
+          'يا رب السنة دي تفتحلك أبواب ما كنتيش متوقعاها.',
+          'وتفضلي دايماً مبسوطة، والضحكة متسيبهاش وشك أبداً.',
+          'وكل حاجة نفسك فيها.. تلاقيها جاية في طريقك من غير تعب.',
+          'وربنا يديكي على قد نيتك، ويزيدك من فضله.',
+          'سنة تفرحي فيها من غير ما تستني حاجة من حد.',
+          'وكل باب تتخبطيه في ٢٠٢٧ يتفتحلك على خير.',
+          'ويومك يعدي هادي، وقلبك مرتاح، ومفيش حاجة تزعلك.',
+          'وتحققي اللي بتحلمي بيه، وترجعي تحلمي بحاجات أكبر.'
+        ];
+        var poolIdx = 0;
+        var backBody = back.querySelector('.card-body-back');
+        function renderWishes(){
+          if (!backBody) return;
+          var out = '';
+          for (var q = 0; q < 4; q++){
+            out += '<span class="cline">' + pool[(poolIdx + q) % pool.length] + '</span>';
+          }
+          backBody.innerHTML = out;
+        }
+        renderWishes();
+        var wishBtn = back.querySelector('#wishBtn');
+        if (wishBtn){
+          wishBtn.addEventListener('click', function(){
+            poolIdx = (poolIdx + 1) % pool.length;
+            renderWishes();
+            if (!reduceM) burst(W*.5, H*.45, .9);
+          });
+        }
+        var ccEl = back.querySelector('#cardCount');
+        if (ccEl){
+          var ny = new Date('2027-01-01T00:00:00+02:00').getTime();
+          var upd = function(){
+            var ms = ny - Date.now();
+            if (ms <= 0){ ccEl.textContent = 'السنة بدأت.. كل سنة وأنتِ بخير'; return; }
+            var dd = Math.floor(ms / 86400000), hh2 = Math.floor(ms % 86400000 / 3600000), mm = Math.floor(ms % 3600000 / 60000);
+            ccEl.textContent = 'فاضل ' + dd + ' يوم و' + hh2 + ' ساعة و' + mm + ' دقيقة على ٢٠٢٧';
+          };
+          upd(); setInterval(upd, 30000);
         }
         var hint = document.createElement('p');
         hint.className = 'flip-hint'; hint.textContent = 'دوس على ٢٠٢٧';
@@ -1143,7 +1204,11 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
             for (var k = 0; k < notes.length; k++){
               (function(k){ setTimeout(function(){ chime(notes[k]); }, 180 + k * 600); })(k);
             }
-            setTimeout(function(){ if (!reduceM) burst(W*.5, H*.52, 1.25); }, 3050);
+            setTimeout(function(){
+              if (reduceM) return;
+              burst(W*.5, H*.52, 1.25);
+              setTimeout(function(){ burst(W*.28, H*.4, .9); burst(W*.72, H*.4, .9); }, 260);
+            }, 3050);
           });
         }, {threshold: .3});
         mio.observe(card);
@@ -1170,6 +1235,13 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
           } else { legacy(); }
         });
         row.appendChild(cb);
+        var wa = document.createElement('button');
+        wa.className = 'copy-link'; wa.type = 'button'; wa.textContent = 'شارك على واتساب';
+        wa.addEventListener('click', function(){
+          var msg = 'كل سنة وأنتِ بخير يا مريم 🎉 ' + location.href;
+          window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+        });
+        row.appendChild(wa);
       }
 
       /* بارالاكس مع السكرول */
