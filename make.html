@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>توليد روابط الدعوة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(120% 70% at 50% -10%,#211a3d,#0d0c20 45%,#05060d);color:#fbf1dc;
+     font-family:"Cairo",system-ui,Tahoma,sans-serif;padding:22px 16px 70px}
+h1{font-size:20px;margin:0 0 4px;color:#f2d493}
+p.sub{margin:0 0 6px;font-size:12.5px;color:rgba(251,241,220,.55);line-height:1.8}
+.wrap{max-width:580px;margin:0 auto}
+label{display:block;font-size:12px;color:rgba(251,241,220,.65);margin:14px 0 7px}
+textarea,input,select{width:100%;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(242,212,147,.3);color:#fff6e4;font-family:inherit;font-size:14px;outline:none}
+textarea{min-height:86px;resize:vertical;line-height:1.9}
+select option{background:#12122a;color:#fbf1dc}
+input:focus,textarea:focus,select:focus{border-color:rgba(242,212,147,.7)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+button{cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:600;padding:12px 18px;border-radius:999px;
+  border:1px solid rgba(242,212,147,.45);background:linear-gradient(180deg,rgba(242,212,147,.18),rgba(242,212,147,.05));color:#f2d493}
+button:active{transform:scale(.98)}
+button.ghost{background:transparent;border-color:rgba(242,212,147,.22);color:rgba(251,241,220,.7)}
+.out{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.item{padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(242,212,147,.18)}
+.item b{display:block;font-size:13px;color:#fff6e4;margin-bottom:4px;font-weight:600}
+.item code{font-size:11.5px;color:#7fe3d0;word-break:break-all;direction:ltr;display:block;unicode-bidi:plaintext}
+.item .btns{display:flex;gap:6px;margin-top:8px}
+.item button{padding:7px 13px;font-size:12px}
+.bulk{margin-top:14px;display:none}
+.bulk.show{display:block}
+pre{white-space:pre-wrap;word-break:break-all;font-size:11.5px;line-height:1.9;background:rgba(0,0,0,.35);
+  border:1px dashed rgba(242,212,147,.25);border-radius:12px;padding:12px;color:rgba(251,241,220,.85);direction:ltr;text-align:left}
+.note{font-size:11px;color:rgba(251,241,220,.4);margin-top:20px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>توليد روابط الدعوة</h1>
+  <p class="sub">اكتب الأسماء (كل اسم في سطر أو مفصولين بفاصلة)، اختار العلاقة لو حابب، وكل اسم هيطلع له لينك جاهز بيه وبالكلام المناسب له.</p>
+
+  <label for="names">الأسماء</label>
+  <textarea id="names" placeholder="ماما&#10;أحمد&#10;سارة"></textarea>
+
+  <div class="grid2">
+    <div>
+      <label for="relSel">العلاقة (اختياري)</label>
+      <select id="relSel">
+        <option value="">كلام عام</option>
+        <option value="mom">أم</option>
+        <option value="dad">أب</option>
+        <option value="brother">أخ</option>
+        <option value="sister">أخت</option>
+        <option value="friend">صاحب</option>
+        <option value="uncle">خال</option>
+        <option value="neighbor">جار</option>
+        <option value="colleague">زميل</option>
+        <option value="lover">حبيبة</option>
+      </select>
+    </div>
+    <div>
+      <label for="genderSel">صيغة الكلام</label>
+      <select id="genderSel">
+        <option value="">تلقائي حسب العلاقة</option>
+        <option value="m">مذكر (وانت طيب)</option>
+        <option value="f">مؤنث (وانتي طيبة)</option>
+      </select>
+    </div>
+  </div>
+
+  <label for="msg">جملة مخصصة (اختياري — بتتكتب في الكارت زي ما هي)</label>
+  <textarea id="msg" maxlength="400" placeholder="سيبها فاضية عشان يستخدم كلام العلاقة الجاهز"></textarea>
+
+  <div class="row">
+    <button id="gen">اعمل اللينكات</button>
+    <button id="copyAll" class="ghost">انسخ الكل</button>
+    <button id="toggleMode" class="ghost">الشكل: اسم + لينك</button>
+  </div>
+
+  <div class="out" id="out"></div>
+
+  <div class="bulk" id="bulk">
+    <label>كله مرة واحدة (جاهز للنسخ)</label>
+    <pre id="bulkText"></pre>
+  </div>
+
+  <p class="note">الصفحة دي بتشتغل على جهازك بالكامل: مفيش أي بيانات بتتبعت لأي سيرفر، والاسم والجملة بيتحفظوا في اللينك بس. اللينك الأساسي: <span id="baseShow"></span></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var base = location.origin + location.pathname.replace(/make(\.html)?$/i, '');
+  document.getElementById('baseShow').textContent = base;
+  var namesEl = document.getElementById('names');
+  var relSel = document.getElementById('relSel');
+  var genderSel = document.getElementById('genderSel');
+  var msgEl = document.getElementById('msg');
+  var out = document.getElementById('out');
+  var bulk = document.getElementById('bulk');
+  var bulkText = document.getElementById('bulkText');
+  var mode = 'both';
+  var FEM = {mom:1, sister:1, lover:1};
+
+  function clean(s, max){
+    s = String(s || '').replace(/[<>&"'`\\\/]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (max && s.length > max) s = s.slice(0, max).trim();
+    return s;
+  }
+  function linkFor(n){
+    var parts = ['n=' + encodeURIComponent(n)];
+    var rv = relSel.value;
+    var cm = clean(msgEl.value, 400);
+    if (rv) parts.push('r=' + rv);
+    if (cm) parts.push('m=' + encodeURIComponent(cm));
+    var g = genderSel.value || (rv && FEM[rv] ? 'f' : '');
+    if (g) parts.push('g=' + g);
+    return base + '?' + parts.join('&');
+  }
+  function copy(t, btn){
+    var done = function(){ if (btn){ var o = btn.textContent; btn.textContent = 'اتنسخ ✓'; setTimeout(function(){ btn.textContent = o; }, 1600); } };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(done).catch(function(){ fallback(t, done); });
+    } else { fallback(t, done); }
+  }
+  function fallback(t, done){
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); if (done) done();
+  }
+  function parse(){ return namesEl.value.split(/[\n,،;]+/).map(function(s){ return clean(s, 24); }).filter(Boolean); }
+  function lines(list){
+    return list.map(function(n){ return mode === 'both' ? n + ' — ' + linkFor(n) : linkFor(n); }).join('\n');
+  }
+  function render(list){
+    out.innerHTML = '';
+    if (!list.length){ bulk.classList.remove('show'); return; }
+    list.forEach(function(n){
+      var url = linkFor(n);
+      var d = document.createElement('div'); d.className = 'item';
+      var b = document.createElement('b'); b.textContent = n; d.appendChild(b);
+      var c = document.createElement('code'); c.textContent = url; d.appendChild(c);
+      var btns = document.createElement('div'); btns.className = 'btns';
+      var b1 = document.createElement('button'); b1.type = 'button'; b1.textContent = 'انسخ';
+      b1.addEventListener('click', function(){ copy(url, b1); });
+      var b2 = document.createElement('button'); b2.type = 'button'; b2.textContent = 'واتساب';
+      b2.className = 'ghost';
+      b2.addEventListener('click', function(){
+        window.open('https://wa.me/?text=' + encodeURIComponent('كل سنة وانت طيب يا ' + n + ' ✨\n' + url), '_blank', 'noopener');
+      });
+      btns.appendChild(b1); btns.appendChild(b2); d.appendChild(btns);
+      out.appendChild(d);
+    });
+    bulkText.textContent = lines(list);
+    bulk.classList.add('show');
+  }
+
+  document.getElementById('gen').addEventListener('click', function(){ render(parse()); });
+  document.getElementById('copyAll').addEventListener('click', function(e){
+    var list = parse(); if (!list.length) return;
+    copy(lines(list), e.currentTarget);
+    bulkText.textContent = lines(list); bulk.classList.add('show');
+  });
+  document.getElementById('toggleMode').addEventListener('click', function(e){
+    mode = mode === 'both' ? 'links' : 'both';
+    e.currentTarget.textContent = mode === 'both' ? 'الشكل: اسم + لينك' : 'الشكل: لينك بس';
+    render(parse());
+  });
+  namesEl.addEventListener('keydown', function(e){ if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') render(parse()); });
+
+  var q = new URLSearchParams(location.search).get('name');
+  if (q){ namesEl.value = q.split(/[\n,،;]+/).map(function(s){ return clean(s, 24); }).filter(Boolean).join('\n'); render(parse()); }
+})();
+</script>
+</body>
+</html>
