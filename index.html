@@ -642,7 +642,7 @@ body[data-theme="mariam"] .card-count span{display:block;font-size:11px;color:#8
 
 
 
-<script src="themes.js?v=15"></script>
+<script src="themes.js?v=16"></script>
 <script>
 (function(){
   "use strict";
@@ -961,7 +961,7 @@ body[data-theme="mariam"] .card-count span{display:block;font-size:11px;color:#8
   function two(n){ return n < 10 ? '0' + n : String(n); }
   var sentEl = document.getElementById('countSentence');
   function put(el, key, val){
-    var v = two(val);
+    var v = ar(two(val));
     if (prev[key] === v) return;
     prev[key] = v; el.textContent = v;
     el.classList.remove('tick'); el.classList.remove('flip'); void el.offsetWidth; el.classList.add('tick');
@@ -1178,7 +1178,8 @@ body[data-theme="mariam"] .card-count span{display:block;font-size:11px;color:#8
             var ms = ny - Date.now();
             if (ms <= 0){ ccEl.innerHTML = '<b>٠</b><span>السنة بدأت.. كل سنة وأنتِ بخير</span>'; return; }
             var dd = Math.floor(ms / 86400000), hh2 = Math.floor(ms % 86400000 / 3600000), mm = Math.floor(ms % 3600000 / 60000);
-            ccEl.innerHTML = '<b>' + dd + '</b><span>يوم على ٢٠٢٧ · ' + hh2 + ' ساعة و' + mm + ' دقيقة</span>';
+            var arA = function(n){ return String(n).replace(/\d/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+            ccEl.innerHTML = '<b>' + arA(dd) + '</b><span>يوم على ٢٠٢٧ · ' + arA(hh2) + ' ساعة و' + arA(mm) + ' دقيقة</span>';
           };
           upd(); setInterval(upd, 30000);
         }
