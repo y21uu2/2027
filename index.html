@@ -421,6 +421,12 @@ body[data-theme="mariam"] .music.on::before{content:"";position:absolute;inset:-
   background:conic-gradient(from 0deg,rgba(159,234,222,.95),transparent 22%,rgba(95,214,196,.9) 46%,transparent 70%,rgba(159,234,222,.95));
   animation:spin 3.4s linear infinite;opacity:.85;-webkit-mask:radial-gradient(circle,transparent 57%,#000 60%);mask:radial-gradient(circle,transparent 57%,#000 60%)}
 body[data-theme="mariam"] .scene-item .art{will-change:transform}
+.stats-panel{position:fixed;left:12px;right:12px;bottom:14px;z-index:80;padding:16px 18px;border-radius:18px;
+  background:rgba(6,26,30,.97);border:1px solid rgba(159,234,222,.35);box-shadow:0 20px 60px rgba(0,0,0,.6);color:#e9f8f5;font-size:13.5px;direction:rtl}
+.stats-panel h4{margin:0 0 10px;font-size:14px;color:#9feade;font-weight:800}
+.stats-panel .st-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(159,234,222,.14)}
+.stats-panel .st-row b{color:#fff;font-variant-numeric:tabular-nums}
+.stats-panel .st-close{margin-top:12px;width:100%;padding:9px;border-radius:12px;border:1px solid rgba(159,234,222,.4);background:rgba(159,234,222,.1);color:#cdeee7;font-family:inherit;font-weight:700;cursor:pointer}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 }
@@ -613,7 +619,7 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
 
 
 
-<script src="themes.js?v=9"></script>
+<script src="themes.js?v=10"></script>
 <script>
 (function(){
   "use strict";
@@ -1187,6 +1193,43 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
       }, {passive: true});
     })();
   }
+  /* ===== عدّاد دعوة مريم + صفحة إحصائيات خاصة ===== */
+  (function(){
+    var NS = 'y21uu2-2027-mariam', STATS_CODE = 'mrm27-k7fq2x9vz4h1';
+    var isMariam = !!(theme && theme.gate === 'ring');
+    function hit(k){ try{ fetch('https://abacus.jasoncameron.dev/hit/' + NS + '/' + k, {cache:'no-store'}).catch(function(){}); }catch(e){} }
+    function getC(k){
+      return fetch('https://abacus.jasoncameron.dev/get/' + NS + '/' + k, {cache:'no-store'})
+        .then(function(r){ return r.json(); })
+        .then(function(j){ return (j && typeof j.value === 'number') ? j.value : 0; })
+        .catch(function(){ return null; });
+    }
+    if (isMariam){
+      setTimeout(function(){
+        hit('opens');
+        try{ if (!localStorage.getItem('m27_dev')){ localStorage.setItem('m27_dev','1'); hit('devices'); } }catch(e){}
+      }, 1500);
+    }
+    var hh = location.hash || '';
+    if (hh.indexOf('#stats=') === 0 && hh.slice(7) === STATS_CODE){
+      var pn = document.createElement('div');
+      pn.className = 'stats-panel';
+      pn.innerHTML = '<h4>دعوة مريم — الإحصائيات</h4>' +
+        '<div class="st-row"><span>عدد الفتحات</span><b id="stO">…</b></div>' +
+        '<div class="st-row"><span>أجهزة مختلفة</span><b id="stD">…</b></div>' +
+        '<div class="st-row"><span>آخر قراءة</span><b id="stT">—</b></div>' +
+        '<button class="st-close" type="button">اقفل</button>';
+      document.body.appendChild(pn);
+      pn.querySelector('.st-close').addEventListener('click', function(){ if (pn.parentNode) pn.parentNode.removeChild(pn); });
+      Promise.all([getC('opens'), getC('devices')]).then(function(v){
+        var o = document.getElementById('stO'), d = document.getElementById('stD'), t = document.getElementById('stT');
+        if (o) o.textContent = (v[0] === null) ? 'الخدمة مش متاحة' : v[0];
+        if (d) d.textContent = (v[1] === null) ? 'الخدمة مش متاحة' : v[1];
+        if (t) t.textContent = new Date().toLocaleString('ar-EG');
+      });
+    }
+  })();
+
 
 
   /* ---------------- music: real track, one per theme ---------------- */
