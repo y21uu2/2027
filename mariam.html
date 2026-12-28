@@ -411,7 +411,7 @@
 
             <div class="space-y-2">
                 <h1 class="font-playfair font-bold text-6xl sm:text-7xl year-shimmer tracking-wider leading-none">
-                    2027
+                    ٢٠٢٧
                 </h1>
                 <p class="font-cairo text-sm text-ivory/65 tracking-wide">
                     رسالة خفيفة على الهادي بمناسبة السنة الجديدة
@@ -440,7 +440,7 @@
         <section class="story-slide active" data-slide="0">
             <div class="max-w-md w-full text-center space-y-6">
                 <div class="reveal r-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-rosegold/25 bg-rosegold/5 text-rosegold-light text-xs font-medium">
-                    <span>01</span>
+                    <span>٠١</span>
                     <span class="opacity-40">|</span>
                     <span>البداية</span>
                 </div>
@@ -472,7 +472,7 @@
         <section class="story-slide" data-slide="1">
             <div class="max-w-md w-full text-center space-y-6">
                 <div class="reveal r-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-rosegold/25 bg-rosegold/5 text-rosegold-light text-xs font-medium">
-                    <span>02</span>
+                    <span>٠٢</span>
                     <span class="opacity-40">|</span>
                     <span>كلمة على الهادي</span>
                 </div>
@@ -499,7 +499,7 @@
             <div class="max-w-md w-full space-y-5">
                 <div class="text-center space-y-2 reveal r-1">
                     <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-rosegold/25 bg-rosegold/5 text-rosegold-light text-xs font-medium">
-                        <span>03</span>
+                        <span>٠٣</span>
                         <span class="opacity-40">|</span>
                         <span>أمنيات ٢٠٢٧</span>
                     </div>
@@ -577,7 +577,7 @@
         <section class="story-slide" data-slide="3">
             <div class="max-w-md w-full text-center space-y-5">
                 <div class="reveal r-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-rosegold/25 bg-rosegold/5 text-rosegold-light text-xs font-medium">
-                    <span>04</span>
+                    <span>٠٤</span>
                     <span class="opacity-40">|</span>
                     <span>العد التنازلي</span>
                 </div>
@@ -615,7 +615,7 @@
 
                     <button id="celebrate-btn" class="btn-rosegold w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
                         <span>يلا نحتفل بـ ٢٠٢٧</span>
-                        <span>✨</span>
+                        <span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="display:inline-block;vertical-align:-2px"><path d="M12 2l2.2 6.2L20.5 10l-6.3 1.8L12 18l-2.2-6.2L3.5 10l6.3-1.8z" fill="currentColor"/></svg></span>
                     </button>
                 </div>
 
@@ -636,7 +636,7 @@
             <i class="fa-solid fa-chevron-right text-xs"></i>
         </button>
 
-        <span id="slide-counter" class="text-xs text-champagne/90 font-medium px-2 min-w-[44px] text-center" dir="rtl">١ / ٤</span>
+        <span id="slide-counter" class="text-xs text-champagne/90 font-medium px-2 min-w-[44px] text-center" dir="ltr">١ / ٤</span>
 
         <button id="next-btn" aria-label="التالي" class="w-9 h-9 rounded-full flex items-center justify-center text-rosegold hover:bg-rosegold/15 transition-colors disabled:opacity-25 disabled:pointer-events-none">
             <i class="fa-solid fa-chevron-left text-xs"></i>
@@ -904,11 +904,11 @@
             const badge = document.getElementById('cd-badge');
 
             if (diff <= 0) {
-                dEl.textContent = '20';
-                hEl.textContent = '27';
-                mEl.textContent = '✨';
-                sEl.textContent = '🎉';
-                badge.textContent = 'أهلاً ٢٠٢٧ ✨';
+                dEl.textContent = '٢٠';
+                hEl.textContent = '٢٧';
+                mEl.textContent = '';
+                sEl.textContent = '';
+                badge.textContent = 'أهلاً ٢٠٢٧';
                 return;
             }
 
