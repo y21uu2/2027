@@ -424,6 +424,7 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
 .stats-panel{position:fixed;left:12px;right:12px;bottom:14px;z-index:80;padding:16px 18px;border-radius:18px;
   background:rgba(6,26,30,.97);border:1px solid rgba(159,234,222,.35);box-shadow:0 20px 60px rgba(0,0,0,.6);color:#e9f8f5;font-size:13.5px;direction:rtl}
 .stats-panel h4{margin:0 0 10px;font-size:14px;color:#9feade;font-weight:800}
+.stats-panel .st-group{margin:12px 0 4px;font-size:11.5px;font-weight:800;color:#8fd9cb;opacity:.95}
 .stats-panel .st-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(159,234,222,.14)}
 .stats-panel .st-row b{color:#fff;font-variant-numeric:tabular-nums}
 .stats-panel .st-close{margin-top:12px;width:100%;padding:9px;border-radius:12px;border:1px solid rgba(159,234,222,.4);background:rgba(159,234,222,.1);color:#cdeee7;font-family:inherit;font-weight:700;cursor:pointer}
@@ -642,7 +643,7 @@ body[data-theme="mariam"] .card-count span{display:block;font-size:11px;color:#8
 
 
 
-<script src="themes.js?v=16"></script>
+<script src="themes.js?v=17"></script>
 <script>
 (function(){
   "use strict";
@@ -1384,17 +1385,31 @@ body[data-theme="mariam"] .card-count span{display:block;font-size:11px;color:#8
     if (hh.indexOf('#stats=') === 0 && hh.slice(7) === STATS_CODE){
       var pn = document.createElement('div');
       pn.className = 'stats-panel';
-      pn.innerHTML = '<h4>دعوة مريم — الإحصائيات</h4>' +
+      pn.innerHTML = '<h4>إحصائيات مريم</h4>' +
+        '<div class="st-group">دعوة مريم (?r=mariam)</div>' +
         '<div class="st-row"><span>عدد الفتحات</span><b id="stO">…</b></div>' +
         '<div class="st-row"><span>أجهزة مختلفة</span><b id="stD">…</b></div>' +
+        '<div class="st-group">كارت مريم (التصميم التاني)</div>' +
+        '<div class="st-row"><span>عدد الفتحات</span><b id="stO2">…</b></div>' +
+        '<div class="st-row"><span>أجهزة مختلفة</span><b id="stD2">…</b></div>' +
         '<div class="st-row"><span>آخر قراءة</span><b id="stT">—</b></div>' +
         '<button class="st-close" type="button">اقفل</button>';
       document.body.appendChild(pn);
       pn.querySelector('.st-close').addEventListener('click', function(){ if (pn.parentNode) pn.parentNode.removeChild(pn); });
-      Promise.all([getC('opens'), getC('devices')]).then(function(v){
-        var o = document.getElementById('stO'), d = document.getElementById('stD'), t = document.getElementById('stT');
-        if (o) o.textContent = (v[0] === null) ? 'الخدمة مش متاحة' : v[0];
-        if (d) d.textContent = (v[1] === null) ? 'الخدمة مش متاحة' : v[1];
+      function getC2(k){
+        return fetch('https://abacus.jasoncameron.dev/get/y21uu2-2027-mariam2/' + k, {cache:'no-store'})
+          .then(function(r){ return r.json(); })
+          .then(function(j){ return (j && typeof j.value === 'number') ? j.value : 0; })
+          .catch(function(){ return null; });
+      }
+      Promise.all([getC('opens'), getC('devices'), getC2('opens'), getC2('devices')]).then(function(v){
+        var o = document.getElementById('stO'), d = document.getElementById('stD');
+        var o2 = document.getElementById('stO2'), d2 = document.getElementById('stD2'), t = document.getElementById('stT');
+        var arN = function(x){ return String(x).replace(/[0-9]/g, function(c){ return '٠١٢٣٤٥٦٧٨٩'[+c]; }); };
+        if (o) o.textContent = (v[0] === null) ? 'الخدمة مش متاحة' : arN(v[0]);
+        if (d) d.textContent = (v[1] === null) ? 'الخدمة مش متاحة' : arN(v[1]);
+        if (o2) o2.textContent = (v[2] === null) ? 'الخدمة مش متاحة' : arN(v[2]);
+        if (d2) d2.textContent = (v[3] === null) ? 'الخدمة مش متاحة' : arN(v[3]);
         if (t) t.textContent = new Date().toLocaleString('ar-EG');
       });
     }
