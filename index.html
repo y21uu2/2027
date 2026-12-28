@@ -415,7 +415,7 @@ body[data-theme="mariam"] .seal-tap:active{transform:scale(.94)}
 body[data-theme="mariam"] .invite-card.in-view .frame-draw rect{animation:drawFrame 2.4s .25s cubic-bezier(.4,.1,.2,1) forwards}
 @keyframes drawFrame{to{stroke-dashoffset:0}}
 @keyframes clineIn{0%{opacity:0;transform:translateY(12px);filter:blur(5px)}62%{opacity:1;filter:blur(0);color:#ffffff}100%{opacity:1;transform:none;filter:blur(0)}}
-body[data-theme="mariam"] .copy-link{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:999px;border:1px solid rgba(159,234,222,.45);background:rgba(159,234,222,.08);color:#cdeee7;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+body[data-theme="mariam"] .copy-link{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:8px 12px;font-size:12px;border-radius:999px;border:1px solid rgba(159,234,222,.45);background:rgba(159,234,222,.08);color:#cdeee7;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 body[data-theme="mariam"] .copy-link:active{transform:scale(.96)}
 body[data-theme="mariam"] .music.on::before{content:"";position:absolute;inset:-6px;border-radius:50%;pointer-events:none;
   background:conic-gradient(from 0deg,rgba(159,234,222,.95),transparent 22%,rgba(95,214,196,.9) 46%,transparent 70%,rgba(159,234,222,.95));
@@ -622,7 +622,7 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
 
 
 
-<script src="themes.js?v=11"></script>
+<script src="themes.js?v=13"></script>
 <script>
 (function(){
   "use strict";
@@ -1118,8 +1118,7 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
           bh += '<span class="cline">' + backLines[bi].replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span>';
         }
         bh += '</p><p class="card-wish">كل سنة وأنتِ بخير</p><p class="card-sign">— يحيى —</p>' +
-          '<p class="card-count" id="cardCount"></p>' +
-          '<button class="wish-btn" id="wishBtn" type="button">أمنية تانية</button>';
+          '<p class="card-count" id="cardCount"></p>';
         back.innerHTML = bh;
         inner.appendChild(back);
         var sealEl = inner.querySelector('.card-front h3 em');
@@ -1152,14 +1151,6 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
           backBody.innerHTML = out;
         }
         renderWishes();
-        var wishBtn = back.querySelector('#wishBtn');
-        if (wishBtn){
-          wishBtn.addEventListener('click', function(){
-            poolIdx = (poolIdx + 1) % pool.length;
-            renderWishes();
-            if (!reduceM) burst(W*.5, H*.45, .9);
-          });
-        }
         var ccEl = back.querySelector('#cardCount');
         if (ccEl){
           var ny = new Date('2027-01-01T00:00:00+02:00').getTime();
