@@ -263,14 +263,14 @@ h1,h2,h3{margin:0;font-family:"Aref Ruqaa",serif;font-weight:400}
 .hint{font-size:11px;color:rgba(251,241,220,.4);margin:10px 0 0}
 
 /* ---------- music ---------- */
+.player{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 0;opacity:0;transition:opacity .8s .4s}
+body.opened .player{opacity:1}
 .music{
-  position:fixed;z-index:15;bottom:16px;right:14px;left:auto;width:46px;height:46px;border-radius:50%;cursor:pointer;
+  position:relative;z-index:1;width:46px;height:46px;border-radius:50%;cursor:pointer;flex:0 0 auto;
   display:grid;place-items:center;border:1px solid rgba(242,212,147,.45);
   background:radial-gradient(circle at 34% 30%,rgba(242,212,147,.24),rgba(10,11,27,.92) 70%);
-  box-shadow:0 12px 26px rgba(0,0,0,.55);transition:transform .2s ease;
-  opacity:0;pointer-events:none;
+  box-shadow:0 12px 26px rgba(0,0,0,.45);transition:transform .2s ease;
 }
-body.opened .music{opacity:1;pointer-events:auto;transition:opacity .8s .5s,transform .2s}
 .music:active{transform:scale(.94)}
 .music .bars{display:flex;align-items:flex-end;gap:3px;height:18px}
 .music .bars i{width:3px;border-radius:2px;background:var(--gold);height:5px;opacity:.55}
@@ -281,11 +281,10 @@ body.opened .music{opacity:1;pointer-events:auto;transition:opacity .8s .5s,tran
 .music.off .bars{display:none}
 .music.off::before{content:'';display:block;border-left:10px solid var(--gold);border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
 .music-tip{
-  position:fixed;z-index:15;bottom:26px;right:68px;left:auto;font-size:11px;color:rgba(251,241,220,.65);
+  position:relative;z-index:1;font-size:11.5px;color:rgba(251,241,220,.7);white-space:nowrap;
   background:rgba(10,11,27,.85);padding:7px 12px;border-radius:999px;
-  border:1px solid rgba(242,212,147,.2);opacity:0;transition:opacity .6s;pointer-events:none;
+  border:1px solid rgba(242,212,147,.2);
 }
-.music-tip.show{opacity:1}
 
 /* ---------- keyframes ---------- */
 @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -321,7 +320,7 @@ body.opened .opening{opacity:0}
 }
 @keyframes nameShine{to{background-position:-220% 0}}
 .invite-card{overflow:hidden;margin-bottom:26px}
-#greet{padding-bottom:86px}
+#greet{padding-bottom:26px}
 .invite-card::after{
   content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;opacity:0;
   background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.35) 50%,transparent 68%);
@@ -368,6 +367,13 @@ body.opened .opening{opacity:0}
         <p class="card-sign">— يحيى —</p>
       </div>
     </article>
+
+    <div class="player" id="playerRow">
+      <button class="music off" id="musicBtn" type="button" aria-label="تشغيل الموسيقى" aria-pressed="false">
+        <span class="bars"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <span class="music-tip" id="musicTip">شغّل الموسيقى</span>
+    </div>
   </section>
 
   <section class="sec compact" id="count">
@@ -510,10 +516,7 @@ body.opened .opening{opacity:0}
   </section>
 </main>
 
-<button class="music off" id="musicBtn" type="button" aria-label="تشغيل الموسيقى" aria-pressed="false">
-  <span class="bars"><i></i><i></i><i></i><i></i></span>
-</button>
-<div class="music-tip" id="musicTip">الموسيقى شغالة — دوس توقفها</div>
+
 
 <script src="themes.js"></script>
 <script>
@@ -720,9 +723,6 @@ body.opened .opening{opacity:0}
     setTimeout(function(){
       document.body.classList.add('opened');
       gate.classList.add('gone');
-      var tip = document.getElementById('musicTip');
-      tip.classList.add('show');
-      setTimeout(function(){ tip.classList.remove('show'); }, 4500);
       startTyping();
       setTimeout(function(){ burst(W*.22, H*.26, 1.1); }, 280);
       setTimeout(function(){ burst(W*.78, H*.2, 1.1); }, 640);
@@ -919,6 +919,8 @@ body.opened .opening{opacity:0}
       btn.classList.toggle('on', !!on); btn.classList.toggle('off', !on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       btn.setAttribute('aria-label', on ? 'إيقاف الموسيقى' : 'تشغيل الموسيقى');
+      var tip = document.getElementById('musicTip');
+      if (tip) tip.textContent = on ? 'الموسيقى شغالة — دوس توقفها' : 'شغّل الموسيقى';
     }
     function start(){
       if (!el) return;
