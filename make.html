@@ -57,11 +57,14 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:11.5px;line-height:1.9;b
         <option value="dad">أب</option>
         <option value="brother">أخ</option>
         <option value="sister">أخت</option>
-        <option value="friend">صاحب</option>
+        <option value="close_f">قريبة</option>
+        <option value="friend_old">صاحب قديم</option>
+        <option value="friend_new">صاحب جديد</option>
+        <option value="friend_f_new">صاحبة جديدة</option>
+        <option value="friend_f_old">صاحبة قديمة</option>
         <option value="uncle">خال</option>
         <option value="neighbor">جار</option>
         <option value="colleague">زميل</option>
-        <option value="lover">حبيبة</option>
       </select>
     </div>
     <div>
@@ -106,7 +109,7 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:11.5px;line-height:1.9;b
   var bulk = document.getElementById('bulk');
   var bulkText = document.getElementById('bulkText');
   var mode = 'both';
-  var FEM = {mom:1, sister:1, lover:1};
+  var FEM = {mom:1, sister:1, close_f:1, friend_f_new:1, friend_f_old:1};
 
   function clean(s, max){
     s = String(s || '').replace(/[<>&"'`\\\/]/g, ' ').replace(/\s+/g, ' ').trim();
