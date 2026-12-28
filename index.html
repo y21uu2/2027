@@ -136,11 +136,17 @@ h1,h2,h3{margin:0;font-family:"Aref Ruqaa",serif;font-weight:400}
 .rule span:last-child{background:linear-gradient(270deg,transparent,#b08a45)}
 .card-date{margin:10px auto 0;max-width:280px;font-size:12px;line-height:1.9;color:#6d4f22;padding:7px 12px;border-radius:999px;background:rgba(176,138,69,.13);border:1px solid rgba(138,95,36,.22)}
 .card-body{margin:16px 0 0;font-size:14px;line-height:2.05;color:#4a3315;white-space:pre-line;overflow-wrap:anywhere;transition:font-size .3s ease}
-.card-wish{margin:16px 0 0;font-family:"Aref Ruqaa",serif;font-size:clamp(16px,4.6vw,20px);line-height:1.95;color:#5c4018}
+.card-wish{margin:16px 0 0;font-family:"Cairo",sans-serif;font-weight:700;font-size:clamp(15px,4.3vw,18px);line-height:2;color:#5c4018}
 .card-sign{margin:14px 0 0;font-size:12px;color:#9a7434;font-weight:700}
 
 /* countdown */
 .count-label{margin:0 0 10px;font-size:12px;color:rgba(242,212,147,.8);font-weight:600}
+.count-sentence{
+  margin:0;font-family:"Aref Ruqaa",serif;font-weight:400;line-height:1.6;
+  font-size:clamp(23px,6.8vw,32px);
+  background:linear-gradient(180deg,#fff6e0,#f2d493 45%,#cf9c47);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
 .countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,400px);direction:rtl}
 .cd{padding:11px 4px 8px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(242,212,147,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .cd b{display:block;font-size:clamp(21px,6.6vw,28px);font-weight:800;color:#fff6e4;font-variant-numeric:tabular-nums;line-height:1.15;direction:ltr;unicode-bidi:isolate}
@@ -334,9 +340,9 @@ body.opened .music{opacity:1;pointer-events:auto;transition:opacity .8s .5s,tran
   </section>
 
   <section class="sec compact" id="count">
-    <p class="eyebrow">فاضل</p>
-    <h2 class="big-year" id="yearBig">٢٠٢٧</h2>
-    <p class="count-label">على ما السنة الجديدة تبدأ</p>
+    <p class="eyebrow">فاضل على ٢٠٢٧</p>
+    <h2 class="count-sentence" id="countSentence">…</h2>
+    <p class="count-label">بالتحديد كده</p>
     <div class="countdown" id="countdown">
       <div class="cd"><b id="d">٠٠</b><span>يوم</span></div>
       <div class="cd"><b id="h">٠٠</b><span>ساعة</span></div>
@@ -656,8 +662,10 @@ body.opened .music{opacity:1;pointer-events:auto;transition:opacity .8s .5s,tran
   var done = document.getElementById('countDone');
   var prev = {d:'',h:'',m:'',s:''};
   function ar(n){ return String(n).replace(/\d/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function two(n){ return n < 10 ? '0' + n : String(n); }
+  var sentEl = document.getElementById('countSentence');
   function put(el, key, val){
-    var v = ar(val < 10 ? '0'+val : val);
+    var v = two(val);
     if (prev[key] === v) return;
     prev[key] = v; el.textContent = v;
     el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
@@ -667,13 +675,20 @@ body.opened .music{opacity:1;pointer-events:auto;transition:opacity .8s .5s,tran
     if (left <= 0){
       done.classList.add('show');
       document.getElementById('countdown').style.display = 'none';
+      if (sentEl) sentEl.style.display = 'none';
       return;
     }
     var sec = Math.floor(left/1000);
-    put(elD,'d',Math.floor(sec/86400));
-    put(elH,'h',Math.floor(sec%86400/3600));
-    put(elM,'m',Math.floor(sec%3600/60));
+    var dd = Math.floor(sec/86400), hh = Math.floor(sec%86400/3600), mm = Math.floor(sec%3600/60);
+    put(elD,'d',dd);
+    put(elH,'h',hh);
+    put(elM,'m',mm);
     put(elS,'s',sec%60);
+    if (sentEl){
+      var txt = 'فاضل ' + ar(dd) + ' ' + (dd === 1 ? 'يوم' : 'أيام') + ' و' + ar(hh) + ' ساعة';
+      if (dd === 0) txt = 'فاضل ' + ar(hh) + ' ساعة و' + ar(mm) + ' دقيقة';
+      if (sentEl.textContent !== txt) sentEl.textContent = txt;
+    }
   }
   tickCountdown();
   setInterval(tickCountdown, 1000);
@@ -782,13 +797,20 @@ body.opened .music{opacity:1;pointer-events:auto;transition:opacity .8s .5s,tran
   var Music = (function(){
     var ctx = null, master = null, reverb = null, playing = false;
     var step = 0, nextTime = 0, timer = null;
-    var TEMPO = 76, STEP = 60/TEMPO/2;
-    var chords = [[50,53,57],[46,50,53],[43,46,50],[45,49,52]];
+    var TEMPO = 72, STEP = 60/TEMPO/2;
+    var chords = [
+      [50,53,57], [46,50,53], [41,45,48], [48,52,55],
+      [50,53,57], [46,50,53], [43,46,50], [45,49,52]
+    ];
     var melody = [
-      [69,null,74,null,72,null,70,null,69,null,67,null,65,null,67,null],
-      [70,null,74,null,77,null,74,null,72,null,70,null,69,null,null,null],
-      [67,null,70,null,74,null,72,null,70,null,67,null,65,null,62,null],
-      [69,null,72,null,76,null,73,null,69,null,66,null,64,null,62,null]
+      [74,null,77,null,81,null,77,null,74,null,72,null,74,null,null,null],
+      [72,null,74,null,77,null,74,null,72,null,70,null,69,null,null,null],
+      [69,null,72,null,77,null,72,null,69,null,67,null,69,null,null,null],
+      [67,null,69,null,72,null,76,null,72,null,69,null,67,null,null,null],
+      [74,null,77,null,81,null,84,null,81,null,77,null,74,null,null,null],
+      [77,null,74,null,72,null,74,null,77,null,79,null,77,null,null,null],
+      [74,null,70,null,67,null,70,null,74,null,77,null,74,null,null,null],
+      [73,null,69,null,76,null,73,null,69,null,67,null,69,null,null,null]
     ];
     function mtof(m){ return 440*Math.pow(2,(m-69)/12); }
     function impulse(dur, decay){
@@ -827,6 +849,24 @@ body.opened .music{opacity:1;pointer-events:auto;transition:opacity .8s .5s,tran
       send(lp, 0.4);
       o1.start(t); o2.start(t); o1.stop(t+1.9); o2.stop(t+1.9);
     }
+    function bell(midi, t, vol){
+      var f = mtof(midi);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0006, t + 2.2);
+      var o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
+      var o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f * 2;
+      var o3 = ctx.createOscillator(); o3.type = 'sine'; o3.frequency.value = f * 3.01;
+      var g2 = ctx.createGain(); g2.gain.value = 0.22;
+      var g3 = ctx.createGain(); g3.gain.value = 0.09;
+      o1.connect(g); o2.connect(g2); g2.connect(g); o3.connect(g3); g3.connect(g);
+      g.connect(master);
+      send(g, 0.65);
+      o1.start(t); o2.start(t); o3.start(t);
+      o1.stop(t + 2.4); o2.stop(t + 2.4); o3.stop(t + 2.4);
+    }
+
     function pad(notes, t, dur){
       notes.forEach(function(n, i){
         var o = ctx.createOscillator();
@@ -860,12 +900,13 @@ body.opened .music{opacity:1;pointer-events:auto;transition:opacity .8s .5s,tran
     }
     function schedule(){
       while (nextTime < ctx.currentTime + 0.5){
-        var bar = Math.floor(step/16)%4, s = step%16;
+        var bar = Math.floor(step/16)%8, s = step%16;
         if (s === 0) pad(chords[bar], nextTime, STEP*16);
         if (s === 0 || s === 8) bass(chords[bar][0]-12, nextTime);
         var n = melody[bar][s];
-        if (n !== null && n !== undefined) pluck(n, nextTime, s === 0 ? 0.2 : 0.15);
-        if (s === 4 || s === 12) shaker(nextTime);
+        if (n !== null && n !== undefined) bell(n, nextTime, s === 0 ? 0.14 : 0.11);
+        if (s === 0) pluck(chords[bar][0], nextTime, 0.10);
+        if (s === 8) shaker(nextTime);
         nextTime += STEP; step++;
       }
       timer = setTimeout(schedule, 120);
