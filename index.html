@@ -430,6 +430,24 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
 .card-count{margin:10px 0 0;font-size:11.5px;color:#8fd9cb;opacity:.95}
 .wish-btn{margin-top:12px;align-self:center;padding:8px 16px;border-radius:999px;border:1px solid rgba(159,234,222,.45);background:rgba(159,234,222,.1);color:#cdeee7;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .wish-btn:active{transform:scale(.96)}
+/* mariam: preload + steps + ازرار */
+.preload{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:#03100f;transition:opacity .5s ease,visibility .5s}
+body[data-theme="mariam"] .preload{display:grid}
+.preload.gone{opacity:0;visibility:hidden;pointer-events:none}
+.pl-year{font-family:"Cairo",sans-serif;font-weight:800;font-size:46px;color:#eafaf6;text-shadow:0 0 26px rgba(159,234,222,.65)}
+.pl-bar{width:128px;height:3px;border-radius:3px;background:rgba(159,234,222,.18);overflow:hidden;margin-top:16px}
+.pl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5fd6c4,#cdeee7);animation:plRun 1s ease forwards}
+@keyframes plRun{to{width:100%}}
+.steps{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:16;display:none;gap:4px;padding:4px;border-radius:999px;
+  background:rgba(6,26,30,.82);border:1px solid rgba(159,234,222,.28);backdrop-filter:blur(6px)}
+body[data-theme="mariam"] .steps{display:flex}
+.steps .st{font-size:11px;font-weight:700;color:#8fd9cb;padding:5px 11px;border-radius:999px;transition:background .3s ease,color .3s ease}
+.steps .st.on{background:#9feade;color:#04211f}
+body[data-theme="mariam"] .player{flex-wrap:wrap}
+.share-row{display:flex;gap:10px;justify-content:center;width:100%;flex-wrap:wrap}
+body[data-theme="mariam"] .card-count{margin:14px 0 0;line-height:1.2}
+body[data-theme="mariam"] .card-count b{display:block;font-size:30px;font-weight:800;color:#eafaf6;direction:ltr;unicode-bidi:isolate;text-shadow:0 0 18px rgba(159,234,222,.45)}
+body[data-theme="mariam"] .card-count span{display:block;font-size:11px;color:#8fd9cb;margin-top:2px}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 }
@@ -438,6 +456,8 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 
+<div class="preload" id="preload" aria-hidden="true"><div class="pl-year">٢٠٢٧</div><div class="pl-bar"><i></i></div></div>
+<div class="steps" id="steps" aria-hidden="true"><span class="st on">افتح</span><span class="st">اقرأ</span><span class="st">أمنية</span></div>
 <audio id="track" preload="none" loop playsinline></audio>
 <div class="gate" id="gate">
   <div class="opening" id="opening" aria-hidden="true"></div>
@@ -622,7 +642,7 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
 
 
 
-<script src="themes.js?v=13"></script>
+<script src="themes.js?v=14"></script>
 <script>
 (function(){
   "use strict";
@@ -782,9 +802,9 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
         '<circle cx="150" cy="360" r="3"/><circle cx="240" cy="300" r="4"/><circle cx="120" cy="280" r="3"/></g>');
     }
     if (kind === 'ring'){
-      return wrap(520,
-        '<g fill="none" stroke="' + g + '" opacity=".3"><circle cx="195" cy="230" r="118"/><circle cx="195" cy="230" r="172" stroke-dasharray="5 11"/><circle cx="195" cy="230" r="226" opacity=".55"/></g>' +
-        '<circle cx="195" cy="230" r="86" fill="' + gl + '" opacity=".12"/>');
+      return wrap(0,
+        '<g fill="none" stroke="' + g + '" opacity=".2"><path d="M95 96a100 100 0 0 1 200 0"/><path d="M60 130a135 135 0 0 1 270 0" stroke-dasharray="3 10"/></g>' +
+        '<circle cx="195" cy="70" r="70" fill="' + gl + '" opacity=".1"/>');
     }
     if (kind === 'bloom'){
       return wrap(430,
@@ -1156,9 +1176,9 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
           var ny = new Date('2027-01-01T00:00:00+02:00').getTime();
           var upd = function(){
             var ms = ny - Date.now();
-            if (ms <= 0){ ccEl.textContent = 'السنة بدأت.. كل سنة وأنتِ بخير'; return; }
+            if (ms <= 0){ ccEl.innerHTML = '<b>٠</b><span>السنة بدأت.. كل سنة وأنتِ بخير</span>'; return; }
             var dd = Math.floor(ms / 86400000), hh2 = Math.floor(ms % 86400000 / 3600000), mm = Math.floor(ms % 3600000 / 60000);
-            ccEl.textContent = 'فاضل ' + dd + ' يوم و' + hh2 + ' ساعة و' + mm + ' دقيقة على ٢٠٢٧';
+            ccEl.innerHTML = '<b>' + dd + '</b><span>يوم على ٢٠٢٧ · ' + hh2 + ' ساعة و' + mm + ' دقيقة</span>';
           };
           upd(); setInterval(upd, 30000);
         }
@@ -1225,14 +1245,72 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
             navigator.clipboard.writeText(url).then(done, legacy);
           } else { legacy(); }
         });
-        row.appendChild(cb);
+        var shareRow = document.createElement('div');
+        shareRow.className = 'share-row';
+        shareRow.appendChild(cb);
         var wa = document.createElement('button');
         wa.className = 'copy-link'; wa.type = 'button'; wa.textContent = 'شارك على واتساب';
         wa.addEventListener('click', function(){
           var msg = 'كل سنة وأنتِ بخير يا مريم 🎉 ' + location.href;
           window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
         });
-        row.appendChild(wa);
+        shareRow.appendChild(wa);
+        var saveBtn = document.createElement('button');
+        saveBtn.className = 'copy-link'; saveBtn.type = 'button'; saveBtn.textContent = 'احفظ الكارت صورة';
+        saveBtn.addEventListener('click', function(){
+          try { drawCard(); } catch(e){}
+        });
+        shareRow.appendChild(saveBtn);
+        row.appendChild(shareRow);
+
+        function rr(c, x, y, w2, h2, r){
+          c.beginPath();
+          c.moveTo(x + r, y); c.lineTo(x + w2 - r, y); c.quadraticCurveTo(x + w2, y, x + w2, y + r);
+          c.lineTo(x + w2, y + h2 - r); c.quadraticCurveTo(x + w2, y + h2, x + w2 - r, y + h2);
+          c.lineTo(x + r, y + h2); c.quadraticCurveTo(x, y + h2, x, y + h2 - r);
+          c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+        }
+        function drawCard(){
+          var CW = 900, CH = 1340;
+          var cv = document.createElement('canvas'); cv.width = CW; cv.height = CH;
+          var c = cv.getContext('2d');
+          c.direction = 'rtl'; c.textAlign = 'center';
+          var bg = c.createLinearGradient(0, 0, 0, CH);
+          bg.addColorStop(0, '#0b2f36'); bg.addColorStop(1, '#03100f');
+          c.fillStyle = bg; c.fillRect(0, 0, CW, CH);
+          c.fillStyle = '#062026'; rr(c, 56, 70, CW - 112, CH - 140, 40); c.fill();
+          c.strokeStyle = 'rgba(159,234,222,.45)'; c.lineWidth = 3; rr(c, 56, 70, CW - 112, CH - 140, 40); c.stroke();
+          c.fillStyle = '#8fd9cb'; c.font = '700 30px Cairo, sans-serif'; c.fillText('دعوة', CW/2, 190);
+          c.fillStyle = '#eafaf6'; c.font = '800 54px Cairo, sans-serif'; c.fillText('ليلة رأس السنة ٢٠٢٧', CW/2, 280);
+          c.fillStyle = '#bfe9e1'; c.font = '500 30px Cairo, sans-serif'; c.fillText('الخميس ٣١ ديسمبر ٢٠٢٦ — من بعد المغرب', CW/2, 348);
+          c.strokeStyle = 'rgba(95,214,196,.5)'; c.beginPath(); c.moveTo(CW/2 - 120, 396); c.lineTo(CW/2 + 120, 396); c.stroke();
+          c.fillStyle = '#e2f5f1'; c.font = '500 34px Cairo, sans-serif';
+          var yy = 470, maxW = CW - 220;
+          for (var li = 0; li < theme.lines.length; li++){
+            var words = theme.lines[li].split(' '), lineTxt = '';
+            for (var wi = 0; wi < words.length; wi++){
+              var tryTxt = lineTxt ? lineTxt + ' ' + words[wi] : words[wi];
+              if (c.measureText(tryTxt).width > maxW && lineTxt){
+                c.fillText(lineTxt, CW/2, yy); yy += 56; lineTxt = words[wi];
+              } else { lineTxt = tryTxt; }
+            }
+            if (lineTxt){ c.fillText(lineTxt, CW/2, yy); yy += 56; }
+            yy += 22;
+          }
+          yy += 24;
+          c.fillStyle = '#cdeee7'; c.font = '800 44px Cairo, sans-serif';
+          c.fillText('كل سنة وأنتِ بخير', CW/2, yy); yy += 78;
+          c.fillStyle = '#8fd9cb'; c.font = '700 32px Cairo, sans-serif';
+          c.fillText('— يحيى —', CW/2, yy);
+          cv.toBlob(function(blob){
+            if (!blob) return;
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'mariam-2027.png';
+            document.body.appendChild(a); a.click();
+            setTimeout(function(){ URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 5000);
+          });
+        }
       }
 
       /* بارالاكس مع السكرول */
@@ -1254,6 +1332,32 @@ body[data-theme="mariam"] .scene-item .art{will-change:transform}
         if (ticking || reduceM) return;
         ticking = true; requestAnimationFrame(parallax);
       }, {passive: true});
+
+      /* شاشة تحميل قصيرة */
+      var pl = document.getElementById('preload');
+      if (pl){
+        setTimeout(function(){ pl.classList.add('gone'); }, 950);
+        setTimeout(function(){ if (pl.parentNode) pl.parentNode.removeChild(pl); }, 1700);
+      }
+
+      /* شريط التقدّم ٣ خطوات */
+      var stepsEl = document.getElementById('steps');
+      function setStep(n){
+        if (!stepsEl) return;
+        var ss = stepsEl.querySelectorAll('.st');
+        for (var si = 0; si < ss.length; si++){ ss[si].classList.toggle('on', si === n); }
+      }
+      var gateEl3 = document.getElementById('gate');
+      if (gateEl3 && stepsEl && window.MutationObserver){
+        new MutationObserver(function(){
+          if (gateEl3.classList.contains('gone')) setStep(1);
+        }).observe(gateEl3, {attributes: true, attributeFilter: ['class']});
+      }
+      if (inner && stepsEl && window.MutationObserver){
+        new MutationObserver(function(){
+          if (inner.classList.contains('flipped')) setStep(2);
+        }).observe(inner, {attributes: true, attributeFilter: ['class']});
+      }
     })();
   }
   /* ===== عدّاد دعوة مريم + صفحة إحصائيات خاصة ===== */
